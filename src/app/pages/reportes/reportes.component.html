@@ -1,0 +1,128 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <div class="header-left">
+      <mat-icon class="header-icon">assessment</mat-icon>
+      <div>
+        <h2>Reportes</h2>
+        <span class="subtitle">Genera reportes por rango de fechas</span>
+      </div>
+    </div>
+  </div>
+
+  <mat-card class="filtro-card">
+    <mat-card-content>
+      <div class="filtro-row">
+
+        <div class="fecha-field">
+          <label>Fecha inicio</label>
+          <input type="date" [(ngModel)]="fechaInicio" class="input-fecha">
+        </div>
+
+        <div class="fecha-field">
+          <label>Fecha fin</label>
+          <input type="date" [(ngModel)]="fechaFin" class="input-fecha">
+        </div>
+
+        <button mat-raised-button color="primary" (click)="buscar()" [disabled]="cargando">
+          <mat-icon>search</mat-icon>
+          {{ cargando ? 'Buscando...' : 'Generar Reporte' }}
+        </button>
+
+        <button mat-raised-button color="accent" *ngIf="reporte" (click)="exportarExcel()">
+          <mat-icon>table_view</mat-icon> Exportar Excel
+        </button>
+
+        <button mat-stroked-button *ngIf="reporte" (click)="exportarPDF()">
+          <mat-icon>picture_as_pdf</mat-icon> Exportar PDF
+        </button>
+
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="resumen-grid" *ngIf="reporte">
+    <mat-card class="resumen-card card-azul">
+      <mat-icon>receipt_long</mat-icon>
+      <strong>{{ reporte.totalOrdenes }}</strong>
+      <span>Total Órdenes</span>
+    </mat-card>
+    <mat-card class="resumen-card card-verde">
+      <mat-icon>attach_money</mat-icon>
+      <strong>S/ {{ reporte.ingresoTotal }}</strong>
+      <span>Ingreso Total</span>
+    </mat-card>
+    <mat-card class="resumen-card card-naranja">
+      <mat-icon>account_balance_wallet</mat-icon>
+      <strong>S/ {{ reporte.adelantosTotal }}</strong>
+      <span>Adelantos</span>
+    </mat-card>
+    <mat-card class="resumen-card card-rojo">
+      <mat-icon>money_off</mat-icon>
+      <strong>S/ {{ reporte.saldoPendiente }}</strong>
+      <span>Saldo Pendiente</span>
+    </mat-card>
+  </div>
+
+  <mat-card *ngIf="reporte">
+    <table mat-table [dataSource]="reporte.ordenes" class="full-width">
+
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>#</th>
+        <td mat-cell *matCellDef="let o"><strong>#{{ o.id }}</strong></td>
+      </ng-container>
+
+      <ng-container matColumnDef="cliente">
+        <th mat-header-cell *matHeaderCellDef>Cliente</th>
+        <td mat-cell *matCellDef="let o">{{ o.cliente.nombre }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="total">
+        <th mat-header-cell *matHeaderCellDef>Total</th>
+        <td mat-cell *matCellDef="let o"><strong>S/ {{ o.total }}</strong></td>
+      </ng-container>
+
+      <ng-container matColumnDef="adelanto">
+        <th mat-header-cell *matHeaderCellDef>Adelanto</th>
+        <td mat-cell *matCellDef="let o">S/ {{ o.adelanto || 0 }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="saldo">
+        <th mat-header-cell *matHeaderCellDef>Saldo</th>
+        <td mat-cell *matCellDef="let o">
+          <span [class]="getSaldo(o) > 0 ? 'saldo-pendiente' : 'saldo-pagado'">
+            S/ {{ getSaldo(o) }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="fecha">
+        <th mat-header-cell *matHeaderCellDef>Fecha</th>
+        <td mat-cell *matCellDef="let o">
+          {{ o.fechaRecepcion | date:'dd/MM/yyyy' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let o">
+          <span class="badge-estado" [ngClass]="{
+            'badge-recibido':  o.estado === 1,
+            'badge-proceso':   o.estado === 2,
+            'badge-listo':     o.estado === 3,
+            'badge-entregado': o.estado === 4
+          }">{{ estados[o.estado] }}</span>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+    </table>
+
+    <div *ngIf="reporte.ordenes.length === 0" class="empty-state">
+      <mat-icon>search_off</mat-icon>
+      <p>No hay órdenes en ese rango de fechas</p>
+    </div>
+  </mat-card>
+
+</div>

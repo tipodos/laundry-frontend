@@ -1,0 +1,61 @@
+.page-container { padding: 24px; max-width: 1200px; margin: 0 auto; }
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.header-left { display: flex; align-items: center; gap: 16px; }
+.header-icon { font-size: 40px; width: 40px; height: 40px; color: #1565c0; }
+.page-header h2 { margin: 0; color: #1565c0; font-size: 22px; }
+.subtitle { color: #888; font-size: 13px; }
+
+.filtro-card { margin-bottom: 20px; border-radius: 12px !important; }
+.filtro-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 8px 0; }
+
+.resumen-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.resumen-card { display: flex; flex-direction: column; align-items: center; padding: 20px; border-radius: 12px !important; color: white; }
+.resumen-card mat-icon { font-size: 32px; width: 32px; height: 32px; opacity: 0.8; margin-bottom: 8px; }
+.resumen-card strong { font-size: 24px; font-weight: 700; }
+.resumen-card span { font-size: 12px; opacity: 0.85; }
+
+.card-azul    { background: #1565c0; }
+.card-verde   { background: #2e7d32; }
+.card-naranja { background: #f57c00; }
+.card-rojo    { background: #c62828; }
+
+.full-width { width: 100%; }
+.saldo-pendiente { color: #e53935; font-weight: 600; }
+.saldo-pagado    { color: #2e7d32; font-weight: 600; }
+
+.badge-estado    { padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+.badge-recibido  { background: #e3f2fd; color: #1565c0; }
+.badge-proceso   { background: #fff3e0; color: #f57c00; }
+.badge-listo     { background: #e8f5e9; color: #2e7d32; }
+.badge-entregado { background: #eceff1; color: #546e7a; }
+
+.empty-state { text-align: center; padding: 40px; color: #bbb; }
+.empty-state mat-icon { font-size: 48px; width: 48px; height: 48px; }
+
+@media (max-width: 768px) {
+  .resumen-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.fecha-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fecha-field label {
+  font-size: 12px;
+  color: #888;
+  font-weight: 500;
+}
+
+.input-fecha {
+  padding: 10px 14px;
+  border: 1.5px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+}
+
+.input-fecha:focus {
+  border-color: #1565c0;
+}

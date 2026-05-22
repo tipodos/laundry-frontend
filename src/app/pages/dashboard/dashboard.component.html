@@ -1,0 +1,207 @@
+<div class="dashboard-container">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div>
+      <h2>Dashboard</h2>
+      <span class="subtitle">Resumen del sistema de lavandería</span>
+    </div>
+    <button mat-stroked-button (click)="cargarEstadisticas()">
+      <mat-icon>refresh</mat-icon> Actualizar
+    </button>
+  </div>
+
+  <!-- Tarjetas estado órdenes -->
+  <div class="cards-grid">
+    <mat-card class="stat-card card-recibido">
+      <div class="card-content">
+        <div class="card-info">
+          <span class="card-label">Recibidas</span>
+          <span class="card-value">{{ stats.ordenesRecibidas }}</span>
+        </div>
+        <mat-icon class="card-icon">inbox</mat-icon>
+      </div>
+      <div class="card-footer">Órdenes en espera</div>
+    </mat-card>
+
+    <mat-card class="stat-card card-proceso">
+      <div class="card-content">
+        <div class="card-info">
+          <span class="card-label">En Proceso</span>
+          <span class="card-value">{{ stats.ordenesProceso }}</span>
+        </div>
+        <mat-icon class="card-icon">local_laundry_service</mat-icon>
+      </div>
+      <div class="card-footer">En lavado ahora</div>
+    </mat-card>
+
+    <mat-card class="stat-card card-listo">
+      <div class="card-content">
+        <div class="card-info">
+          <span class="card-label">Listas</span>
+          <span class="card-value">{{ stats.ordenesListas }}</span>
+        </div>
+        <mat-icon class="card-icon">check_circle</mat-icon>
+      </div>
+      <div class="card-footer">Listas para entrega</div>
+    </mat-card>
+
+    <mat-card class="stat-card card-entregado">
+      <div class="card-content">
+        <div class="card-info">
+          <span class="card-label">Entregadas</span>
+          <span class="card-value">{{ stats.ordenesEntregadas }}</span>
+        </div>
+        <mat-icon class="card-icon">done_all</mat-icon>
+      </div>
+      <div class="card-footer">Completadas</div>
+    </mat-card>
+  </div>
+
+  <!-- Fila financiera -->
+  <div class="cards-grid-3">
+    <mat-card class="stat-card card-clientes">
+      <div class="card-content">
+        <div class="card-info">
+          <span class="card-label">Total Clientes</span>
+          <span class="card-value">{{ stats.totalClientes }}</span>
+        </div>
+        <mat-icon class="card-icon">people</mat-icon>
+      </div>
+      <div class="card-footer">Clientes registrados</div>
+    </mat-card>
+
+    <mat-card class="stat-card card-ingresos">
+      <div class="card-content">
+        <div class="card-info">
+          <span class="card-label">Ingresos Cobrados</span>
+          <span class="card-value">S/ {{ stats.ingresoTotal }}</span>
+        </div>
+        <mat-icon class="card-icon">attach_money</mat-icon>
+      </div>
+      <div class="card-footer">Solo órdenes entregadas</div>
+    </mat-card>
+
+    <mat-card class="stat-card card-saldo">
+      <div class="card-content">
+        <div class="card-info">
+          <span class="card-label">Saldo Pendiente</span>
+          <span class="card-value">S/ {{ stats.saldoPendiente }}</span>
+        </div>
+        <mat-icon class="card-icon">account_balance_wallet</mat-icon>
+      </div>
+      <div class="card-footer">Por cobrar</div>
+    </mat-card>
+  </div>
+
+  <!-- Gráficos -->
+  <div class="graficos-grid">
+
+    <!-- Dona -->
+    <mat-card class="grafico-card">
+      <div class="grafico-header">
+        <mat-icon>pie_chart</mat-icon>
+        <h3>Órdenes por Estado</h3>
+      </div>
+      <mat-divider></mat-divider>
+      <div class="grafico-body">
+        <canvas baseChart
+                [data]="donaData"
+                [options]="donaOpciones"
+                type="doughnut">
+        </canvas>
+      </div>
+    </mat-card>
+
+    <!-- Barras -->
+    <mat-card class="grafico-card grafico-grande">
+      <div class="grafico-header">
+        <mat-icon>bar_chart</mat-icon>
+        <h3>Actividad últimos 7 días</h3>
+      </div>
+      <mat-divider></mat-divider>
+      <div class="grafico-body">
+        <canvas baseChart
+                [data]="barrasData"
+                [options]="barrasOpciones"
+                type="bar">
+        </canvas>
+      </div>
+    </mat-card>
+
+  </div>
+
+  <!-- Últimas órdenes -->
+  <mat-card class="ultimas-card">
+    <div class="grafico-header">
+      <mat-icon>receipt_long</mat-icon>
+      <h3>Últimas Órdenes</h3>
+    </div>
+    <mat-divider></mat-divider>
+    <table mat-table [dataSource]="stats.ultimasOrdenes" class="full-width">
+
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>#</th>
+        <td mat-cell *matCellDef="let o">
+          <strong class="orden-id">#{{ o.id }}</strong>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="cliente">
+        <th mat-header-cell *matHeaderCellDef>Cliente</th>
+        <td mat-cell *matCellDef="let o">
+          <div class="cliente-cell">
+            <div class="avatar">{{ o.cliente.nombre[0] }}</div>
+            {{ o.cliente.nombre }}
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="total">
+        <th mat-header-cell *matHeaderCellDef>Total</th>
+        <td mat-cell *matCellDef="let o"><strong>S/ {{ o.total }}</strong></td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let o">
+          <span [class]="'badge-estado ' + estados[o.estado]?.class">
+            {{ estados[o.estado]?.label }}
+          </span>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnasUltimas"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnasUltimas;" class="tabla-row"></tr>
+    </table>
+
+    <div *ngIf="stats.ultimasOrdenes?.length === 0" class="empty-state">
+      <mat-icon>receipt_long</mat-icon>
+      <p>No hay órdenes aún</p>
+    </div>
+  </mat-card>
+
+  <!-- Accesos rápidos -->
+  <mat-card class="accesos-card">
+    <div class="grafico-header">
+      <mat-icon>flash_on</mat-icon>
+      <h3>Accesos Rápidos</h3>
+    </div>
+    <mat-divider></mat-divider>
+    <div class="accesos-grid">
+      <a mat-raised-button color="primary" routerLink="/ordenes">
+        <mat-icon>add_circle</mat-icon> Nueva Orden
+      </a>
+      <a mat-stroked-button routerLink="/clientes">
+        <mat-icon>person_add</mat-icon> Nuevo Cliente
+      </a>
+      <a mat-stroked-button routerLink="/servicios">
+        <mat-icon>dry_cleaning</mat-icon> Ver Servicios
+      </a>
+      <a mat-stroked-button routerLink="/reportes">
+        <mat-icon>assessment</mat-icon> Ver Reportes
+      </a>
+    </div>
+  </mat-card>
+
+</div>
